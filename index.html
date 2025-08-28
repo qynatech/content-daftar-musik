@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bootstrap demo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+  </head>
+  <body>
+    <h1>Daftar Musik Favorit</h1>
+<div class="d-flex justify-content-end mb-3 pe-3">
+   <button type="button" class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#tambahData">
+       Tambah</button>
+</div>
+   
+    <div class="modal fade" id="tambahData" tabindex="-1" aria-labelledby="tambahData" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="tambahModal">Tambah</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="formTambah">
+          <div class="mb-3">
+            <label class="form-label">Username</label> 
+            <input type="text" class="form-control" id="username" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Penyanyi</label> 
+            <input type="text" class="form-control" id="penyanyi" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Judul Lagu</label> 
+            <input type="text" class="form-control" id="judulLagu" required>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-success" onclick="simpanData()">Simpan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <table class="table table-striped table-bordered">
+      <thead>
+        <tr>
+          <th class="text-center">No.</th>
+          <th class="text-center">Username</th>
+          <th class="text-center">Penyanyi</th>
+          <th class="text-center">Judul Lagu</th>
+          <th class="text-center">Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="daftarmusikTable"></tbody>
+    </table>
+     
+    <script>
+      function renderTable(){
+        fetch('http://localhost:8000/api/daftarmusik')
+        .then(response => response.json())
+        .then( data =>  {
+          console.log(data);
+          if(data.status == 200 ){
+            let daftarmusikTable = document.getElementById('daftarmusikTable');
+            daftarmusikTable.innerHTML = "";
+            let element = ``;
+
+            if(data.daftarmusik.length === 0){
+              element = `
+              <tr>
+                <td colspan="5" class="text-center">No Users Found</td>
+              </tr>
+              `;
+            } else {
+            
+            data.daftarmusik.map((item, key) => {
+                element += `
+                    <tr>
+                        <td>${key + 1}</td>
+                        <td>${item.username}</td>
+                        <td>${item.penyanyi}</td>
+                        <td>${item.judulLagu}</td>
+                        <td>
+
+                          <!-- Button trigger modal -->
+                        <button type="button" class="btn btn-warning me-2" data-bs-toggle="modal" data-bs-target="#editDaftar-${item.id}">
+                          Edit
+                        </button>
+
+                                    <!-- Modal -->
+                        <div class="modal fade" id="editDaftar-${item.id}" tabindex="-1" aria-labelledby="editDaftar-${item.id}" aria-hidden="true">
+                       <div class="modal-dialog">
+                       <div class="modal-content">
+                      <div class="modal-header">
+                      <h1 class="modal-title fs-5" id="editDaftar-${item.id}">Edit Daftar</h1>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                      </div>
+                    <div class="modal-body">
+                     <form id="formEdit-${item.id}">
+                      <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-control" id="edit-username-${item.id}" value="${item.username}" required>
+                        </div>
+                        <div class="mb-3">
+                        <label class="form-label">Penyanyi</label>
+                        <input type="text" class="form-control" id="edit-penyanyi-${item.id}" value="${item.penyanyi}" required>
+                        </div>
+                        <div class="mb-3">
+                        <label class="form-label">Judul Lagu</label>
+                        <input type="text" class="form-control" id="edit-judulLagu-${item.id}" value="${item.judulLagu}" required>
+                        </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                      <button type="button" class="btn btn-primary" onclick="updateDaftar(${item.id})">Simpan Perubahan</button>
+                     </div>
+                 </div>
+               </div>
+            </div>
+                            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteUser-${item.id}">Hapus</button>
+                            <div class="modal fade" id="deleteUser-${item.id}" tabindex="-1" aria-labelledby="deleteUser-${item.id}Label" aria-hidden="true">
+                            <div class="modal-dialog">
+                            <div class="modal-content">
+                            <div class="modal-header">
+                                  <h1 class="modal-title fs-5" id="deleteUser-${item.id}Label">Hapus</h1>
+                                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                             Apakah kamu yakin ingin menghapus?
+                            </div>
+                            <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tidak</button>
+                            <button onclick ="deleteUser(${item.id})" type = "button" class="btn btn-primary">Ya</button>
+                            </div>
+                           </div>
+                          </div>
+                        </div>
+                            </td>
+                    </tr>
+                `;
+            });
+        }
+
+
+
+            daftarmusikTable.innerHTML = element;
+        }
+        else {
+            console.error(data.message);
+        }
+    })
+    .catch(error => {
+        console.log(error);
+    })
+  }
+  renderTable();
+
+  function deleteUser(id){
+
+    fetch(`http://localhost:8000/api/daftarmusik/destroy.php?id=${id}`,{
+      method: "DELETE",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ id })
+
+    })
+    .then(response => response.json())
+    .then(result => {
+      console.log(result);
+      renderTable();
+
+      let modalEl = document.getElementById(`deleteUser-${id}`);
+      let modal = bootstrap.Modal.getInstance(modalEl);
+      modal.hide();
+    });
+  }
+  
+  function simpanData(){
+    const data = {
+      username: document.getElementById("username").value,
+      penyanyi: document.getElementById("penyanyi").value,
+      judulLagu: document.getElementById("judulLagu").value 
+    };
+
+    fetch("http://localhost:8000/api/daftarmusik/store.php", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(result => {
+      alert(result.message);
+      if(result.status === 200 || result.status === 201){
+        document.getElementById("formTambah").reset();
+        let modalEl = document.getElementById("tambahData")
+        let modal = bootstrap.Modal.getInstance(modalEl);
+        modal.hide();
+        renderTable();
+      }
+    })
+    .catch(err => console.error(err));
+  }
+
+  function updateDaftar(id){
+    const data = {
+      username: document.getElementById(`edit-username-${id}`).value,
+      penyanyi: document.getElementById(`edit-penyanyi-${id}`).value,
+      judulLagu: document.getElementById(`edit-judulLagu-${id}`).value
+    };
+
+    fetch(`http://localhost:8000/api/daftarmusik/update.php?id=${id}`, {
+      method: "PUT",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(result => {
+      alert(result.message);
+      if(result.status === 200){
+        let modalEl = document.getElementById(`editDaftar-${id}`);
+        let modal = bootstrap.Modal.getInstance(modalEl);
+        modal.hide();
+        renderTable();
+      }
+    })
+    .catch(err => console.error(err));
+  }
+
+</script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+  </body>
+</html>
